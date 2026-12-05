@@ -57,6 +57,25 @@ The API-key step is runnable in **demo mode** — see `DEMO_MODE` in
 | `dashboard_opened` | dashboard loaded from a submitted key | `provider`, `model`, `demo_mode` |
 | `key_change_requested` | "CHANGE KEY" clicked | `source` |
 
+### Dashboard redesign A/B (`frontend/ab.js`)
+
+The dashboard design experiment labels each dashboard visit with a version and records
+whether the page was actually usable. See
+[`experiments/dashboard-redesign/`](experiments/dashboard-redesign/) for the test design, the
+GA4 field list, the A/B workbook and the Looker Studio build guide.
+
+| Event / property | Fired when | Parameters |
+| --- | --- | --- |
+| user property `dashboard_version` | any dashboard page load | `A_control` (design unchanged) / `B_redesign` |
+| `experiment_impression` | first dashboard visit per browser per variant | `experiment_name`, `experiment_variant`, `dashboard_version` |
+| `dashboard_interaction` | first interaction of each kind (chart / nav / control / filter) | `element_kind`, `dashboard_version` |
+| `dashboard_deep_workflow` | two or more interaction kinds in one visit — the key event used as the A/B outcome | `dashboard_version` |
+| `dashboard_ready` | page finished loading | `load_ms`, `dashboard_version` |
+| `dashboard_error` | script or resource error | `error_type`, `dashboard_version` |
+
+Launch day is a single constant in `frontend/ab.js` (`CURRENT_VERSION`), so the same file keeps
+labelling traffic correctly after the redesign replaces the current dashboard.
+
 API keys are **never** sent to Google Analytics, raw or masked. The helper
 allowlists the parameter names above and drops secret-looking values, so only
 metadata (provider, model, key-length bucket) reaches GA4. The connect flow is
