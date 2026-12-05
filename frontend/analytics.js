@@ -47,13 +47,26 @@
         'key_length_bucket',
         'has_api_key',
         'target_provider',
+        // Dashboard A/B experiment (frontend/ab.js)
+        'dashboard_version',
+        'experiment_name',
+        'experiment_variant',
+        'element_kind',
+        'error_type',
+        'load_ms',
     ];
 
     // e.g. "sk-proj-abc123...", "AIzaSy...", a Firebase uid, a bearer token.
     const SECRET_LIKE = /^[A-Za-z0-9_\-.]{20,}$/;
 
-    function isSafeValue(value) {
-        if (typeof value === 'number') return Number.isFinite(value);
+    // Numeric parameters that are legitimately large (e.g. load time in ms).
+    const NUMERIC_PARAMS = ['load_ms'];
+
+    function isSafeValue(value, name) {
+        if (typeof value === 'number') {
+            if (NUMERIC_PARAMS.indexOf(name) !== -1) return Number.isFinite(value) && value >= 0;
+            return Number.isFinite(value);
+        }
         if (typeof value === 'boolean') return true;
         if (typeof value !== 'string') return false;
         if (value.length === 0 || value.length > 64) return false;
@@ -69,7 +82,7 @@
                 console.warn(`[analytics] dropped non-allowlisted param "${name}"`);
                 return;
             }
-            if (!isSafeValue(params[name])) return;
+            if (!isSafeValue(params[name], name)) return;
             safe[name] = params[name];
         });
         return safe;
